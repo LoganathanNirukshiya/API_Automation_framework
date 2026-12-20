@@ -1,7 +1,25 @@
 
 from datetime import datetime
+from assertpy import assert_that
+from utils.assertions import (
+    assert_status_code,
+    assert_response_not_empty
+)
 
+def test_response_status_with_assertpy(api_client):
 
+    response = api_client.get()
+
+    assert_that(response.status_code).is_equal_to(200)
+
+    assert_that(response.json()).is_not_empty()
+    
+def test_get_all_people_with_reusable_assertions(api_client):
+
+    response = api_client.get()
+
+    assert_status_code(response, 200)
+    assert_response_not_empty(response)
 def test_get_all_people(api_client):
 
     response = api_client.get()
@@ -130,3 +148,4 @@ def test_delete_person(api_client):
     get_response = api_client.get(f"/{person_id}")
 
     assert get_response.status_code == 404
+
