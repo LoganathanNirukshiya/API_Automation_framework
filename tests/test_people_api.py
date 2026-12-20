@@ -5,7 +5,35 @@ from utils.assertions import (
     assert_status_code,
     assert_response_not_empty
 )
+import pytest
+from assertpy import assert_that
 
+from utils.json_validator import validate_json_schema
+
+
+def test_people_response_schema(api_client):
+
+    response = api_client.get()
+
+    assert_status_code(response, 200)
+
+    people = response.json()
+
+    person_schema = {
+        "type": "array",
+        "items": {
+            "type": "object",
+            "properties": {
+                "id": {"type": "integer"},
+                "fname": {"type": "string"},
+                "lname": {"type": "string"},
+                "email": {"type": "string"}
+            },
+            "required": ["id", "fname", "lname", "email"]
+        }
+    }
+
+    validate_json_schema(people, person_schema)
 def test_response_status_with_assertpy(api_client):
 
     response = api_client.get()
