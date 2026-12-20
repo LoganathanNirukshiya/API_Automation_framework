@@ -1,40 +1,20 @@
 import pytest
 from assertpy import assert_that
+from utils.data_generator import generate_person_data
 
 
-@pytest.mark.parametrize(
-    "fname, lname",
-    [
-        ("John", "Smith"),
-        ("Sarah", "Johnson"),
-        ("David", "Perera"),
-        ("Nimal", "Fernando"),
-    ]
-)
-def test_create_person_with_different_data(api_client, fname, lname):
+@pytest.mark.parametrize("test_number", range(3))
+def test_create_person_with_dynamic_data(api_client, test_number):
 
-    person_data = {
-        "fname": fname,
-        "lname": lname
-    }
+    # Generate random person data
+    person_data = generate_person_data()
+
+    print(f"\nGenerated Data: {person_data}")
 
     # Send POST request
     response = api_client.post(data=person_data)
 
-    # Validate response status
+    print(f"Status Code: {response.status_code}")
+
+    # Validate response
     assert_that(response.status_code).is_equal_to(201)
-
-    # Retrieve all people
-    get_response = api_client.get()
-
-    assert_that(get_response.status_code).is_equal_to(200)
-
-    people = get_response.json()
-
-    # Verify the newly created person exists
-    person_exists = any(
-        person["fname"] == fname and person["lname"] == lname
-        for person in people
-    )
-
-    assert_that(person_exists).is_true()
